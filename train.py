@@ -36,6 +36,7 @@ p.add_argument("--out", required=True)
 p.add_argument("--budget_hours", type=float, default=6.5)
 p.add_argument("--session_hours", type=float, default=3.25)
 p.add_argument("--resume_from", default=None)
+p.add_argument("--init_weights", default=None, help="start from these weights (model state_dict) with a fresh optimiser and clock")
 p.add_argument("--seed", type=int, default=42)
 p.add_argument("--patch", type=int, default=128)
 p.add_argument("--bs", type=int, default=2)
@@ -128,6 +129,8 @@ opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-5)
 scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
 step, elapsed0, best, sess_id = 0, 0.0, -1.0, 1
+if a.init_weights:
+    model.load_state_dict(torch.load(a.init_weights, map_location=dev)); print("initialised from", a.init_weights, flush=True)
 if a.resume_from:
     ck = torch.load(a.resume_from, map_location=dev)
     model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); scaler.load_state_dict(ck["scaler"])
